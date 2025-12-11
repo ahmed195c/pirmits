@@ -1,0 +1,26 @@
+{% extends "core/layout.html" %}
+{% block title %}تسجيل الدخول{% endblock %}
+
+{% block content %}
+  <h2>تسجيل الدخول</h2>
+
+    {% if form.errors %}
+      <div style="color:#b91c1c; border:1px solid #fecaca; padding:.5rem; margin-bottom:1rem;">
+        تأكد من اسم المستخدم/البريد وكلمة المرور.
+      </div>
+    {% endif %}
+    <div class="login-container">
+        <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        {# دعم إعادة التوجيه للصفحة التي كان فيها المستخدم قبل login ?next=/... #}
+        {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        <button type="submit">دخول</button>
+        </form>
+    </div>
+
+{% endblock %}

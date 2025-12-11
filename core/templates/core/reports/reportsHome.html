@@ -1,0 +1,112 @@
+{% extends 'core/layout.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'core/css/reports-list.css' %}">
+
+<div class="page">
+  <div class="page-head">
+    <h2 class="page-title">الشكاوى</h2>
+    {% if is_data_entry or is_admin_role %}
+      <a class="btn btn-primary" href="{% url 'reportform' %}">+ إدخال تقرير جديد</a>
+    {% endif %}
+  </div>
+
+  {% if reports %}
+    <!-- جدول الأعمدة حسب الحالة -->
+    <div class="kanban-table">
+      <div class="kanban-row">
+        <!-- مفتوحة -->
+        <div class="kanban-col col-open">
+          <div class="col-head">مفتوحة</div>
+          <div class="col-body">
+            {% for report in reports %}
+              {% if report.complaint_status == 'Open' or not report.complaint_status %}
+                <article class="card">
+                  <header class="card-head">
+                    <h3 class="card-title">{{ report.subject_of_complaint }}</h3>
+                    <span class="badge status-open">مفتوحة</span>
+                  </header>
+                  <p class="card-snippet">{{ report.details_of_complaint|default:"—"|truncatechars:140 }}</p>
+                  <dl class="meta">
+                    <div><dt>تاريخ الإدخال</dt><dd>{{ report.created_at|date:"Y-m-d H:i" }}</dd></div>
+                    {% if report.license_number %}<div><dt>رقم الرخصة</dt><dd>{{ report.license_number }}</dd></div>{% endif %}
+                  </dl>
+                  <div class="card-actions">
+                    {% if can_reciver_complain and report.assigned_inspector == None %}
+                      <form method="post" action="{% url 'claim_report' report.id %}" style="display:inline-block; margin-inline-end:8px;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">استلام البلاغ</button>
+                      </form>
+                    {% endif %}
+                    <a class="btn btn-secondary" href="{% url 'report_detail' report.id %}">إظهار تفاصيل أكثر</a>
+                  </div>
+                </article>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- قيد المعالجة -->
+        <div class="kanban-col col-inprogress">
+          <div class="col-head">قيد المعالجة</div>
+          <div class="col-body">
+            {% for report in reports %}
+              {% if report.complaint_status == 'In Progress' %}
+                <article class="card">
+                  <header class="card-head">
+                    <h3 class="card-title">{{ report.subject_of_complaint }}</h3>
+                    <span class="badge status-inprogress">قيد المعالجة</span>
+                  </header>
+                  <p class="card-snippet">{{ report.details_of_complaint|default:"—"|truncatechars:140 }}</p>
+                  <dl class="meta">
+                    <div><dt>تاريخ الإدخال</dt><dd>{{ report.created_at|date:"Y-m-d H:i" }}</dd></div>
+                    {% if report.license_number %}<div><dt>رقم الرخصة</dt><dd>{{ report.license_number }}</dd></div>{% endif %}
+                  </dl>
+                  <div class="card-actions">
+                    {% if can_reciver_complain and report.assigned_inspector == None %}
+                      <form method="post" action="{% url 'claim_report' report.id %}" style="display:inline-block; margin-inline-end:8px;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">استلام البلاغ</button>
+                      </form>
+                    {% endif %}
+                    <a class="btn btn-secondary" href="{% url 'report_detail' report.id %}">إظهار تفاصيل أكثر</a>
+                  </div>
+                </article>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- مغلقة -->
+        <div class="kanban-col col-closed">
+          <div class="col-head">مغلقة</div>
+          <div class="col-body">
+            {% for report in reports %}
+              {% if report.complaint_status == 'Closed' %}
+                <article class="card">
+                  <header class="card-head">
+                    <h3 class="card-title">{{ report.subject_of_complaint }}</h3>
+                    <span class="badge status-closed">مغلقة</span>
+                  </header>
+                  <p class="card-snippet">{{ report.details_of_complaint|default:"—"|truncatechars:140 }}</p>
+                  <dl class="meta">
+                    <div><dt>تاريخ الإدخال</dt><dd>{{ report.created_at|date:"Y-m-d H:i" }}</dd></div>
+                    {% if report.license_number %}<div><dt>رقم الرخصة</dt><dd>{{ report.license_number }}</dd></div>{% endif %}
+                  </dl>
+                  <div class="card-actions">
+                    <a class="btn btn-secondary" href="{% url 'report_detail' report.id %}">إظهار تفاصيل أكثر</a>
+                  </div>
+                </article>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+  {% else %}
+    <div class="empty">لا توجد تقارير حالياً.</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'core/layout.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'core/css/report-detail.css' %}">
+
+<div class="container">
+  <div class="page-head">
+    <h2>تفاصيل الشكوى: {{ report.subject_of_complaint }}</h2>
+    <div class="meta-top">
+      <span>رقم البطاقة: <strong>#{{ report.id }}</strong></span>
+      {% if report.created_by %} <span>مُحرّرة بواسطة: <strong>{{ report.created_by }}</strong></span>{% endif %}
+      <span>الحالة: <strong>{{ report.get_complaint_status_display }}</strong></span>
+    </div>
+    {% if is_super %}
+      <a class="btn btn-primary" href="{% url 'edit_report' report.id %}">تعديل الشكوى</a>
+    {% endif %}
+  </div>
+  {% comment %} تحويل الشكوى لمفتش  {% endcomment %}
+  <div class="toolbar" style="margin-bottom:10px;">
+    <div>
+      {% if can_reciver_complain and report.assigned_inspector == None %}
+        <form method="post" action="{% url 'claim_report' report.id %}" style="display:inline-block; margin-inline-end:8px;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary">استلام البلاغ</button>
+        </form>
+      {% endif %}
+    </div>
+    <span>المفتش المستلم: <strong>{{ report.assigned_inspector|default:"غير مستلم" }}</strong></span>
+  </div>
+  {% comment %}  صلاحية الادمن فقط او الادارة تحويل الشكوى لمختص  {% endcomment %}
+  <div>
+  {% if is_super %}
+    <form method='post' action="{% url 'redirect_complain' report.id %}">
+      {% csrf_token %}
+          <select id="user" name="user">
+            <option value="">-- Select one --</option> 
+                {% for user in users %}
+                <option value="{{user.id}}">{{user.full_name}}</option>
+                {% endfor %}
+          </select>
+      <button type="submit" class=" btn btn-secondary"> تحويل الشكوى  </button>
+    </form>
+  {% endif %}  
+  </div>
+  <div>
+  <div class="grid">
+  
+    <div class="field"><label>رقم الرخصة:</label><div class="v">{{ report.license_number|default:"—" }}</div></div>
+    <div class="field"><label>اسم المكان:</label><div class="v">{{ report.place_name|default:"—" }}</div></div>
+    <div class="field"><label>اسم المنطقة:</label><div class="v">{{ report.area_name|default:"—" }}</div></div>
+    <div class="field"><label>نوع النشاط:</label><div class="v">{{ report.activity_type|default:"—" }}</div></div>
+    <div class="field col-12"><label>موضوع الشكوى:</label><div class="v">{{ report.subject_of_complaint|default:"—" }}</div></div>
+    <div class="field col-12"><label>تفاصيل الشكوى:</label><div class="v pre">{{ report.details_of_complaint|default:"—" }}</div></div>
+    <div class="field"><label>تاريخ الشكوى:</label><div class="v">{{ report.date_of_complaint|date:"Y-m-d"|default:"—" }}</div></div>
+    <div class="field"><label>اسم المشتكي:</label><div class="v">{{ report.complainant_name|default:"—" }}</div></div>
+    <div class="field"><label>هاتف المشتكي:</label><div class="v">{{ report.complainant_phone_number|default:"—" }}</div></div>
+    <div class="field col-12"><label>ملاحظات:</label><div class="v pre">{{ report.notes|default:"—" }}</div></div>
+  
+  </div>
+
+  <hr>
+  {% comment %}   مافيه تقرير مدخل من قبل  + تاكد ان المستخدم مفتش و هو الشخص ال مختص بل معاملة  {% endcomment %}
+  {% if inspectorreprot %}
+    {% comment %} ادخال بيانات تقرير المفتش هنا  {% endcomment %}
+    {{ inspectorreprot.report.assigned_inspector.full_name }}
+    
+  {% elif is_inspector and report.assigned_inspector.username == user.username %}
+    <div>
+      <form method="POST" action="{% url 'inspector_Report' report.id %}">
+        {% csrf_token %}
+        <h2>ادخال تقرير التفتيش</h2>
+        {{ form.as_p }}
+        <button type="submit">ادخال</button>
+      </form>
+    </div>
+  {% endif %}
+  <hr>
+
+  <h3>🕓 سجل التغييرات</h3>
+  {% if history_rows %}
+    {% for row in history_rows %}
+      <div class="history-item">
+        <div class="history-head">
+          <strong>{{ row.date|date:"Y-m-d H:i" }}</strong>
+          — <em>{{ row.user.full_name|default:"النظام" }}</em>
+          — {{ row.action }}
+        </div>
+        {% if row.changes and row.changes|length > 0 %}
+          <ul class="change-list">
+            {% for ch in row.changes %}
+              <li><code>{{ ch.field }}</code>: <s class="muted">
+              {{ ch.old }}
+              </s> ⟶ <strong>
+              {{ ch.new }}
+              </strong></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="muted">لا توجد فروقات مقارنة بالنسخة السابقة.</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">لا توجد تغييرات بعد.</p>
+  {% endif %}
+</div>
+{% endblock %}

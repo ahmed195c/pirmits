@@ -1,0 +1,299 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %} نظام التقارير {% endblock %}</title>
+
+  {# روابط ملفات CSS الموجودة لديك (لا تحذفها لو تستخدمها) #}
+  <link rel="stylesheet" href="{% static 'styles/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'styles/reportsStyles/editReportStyle.css' %}">
+  <link rel="stylesheet" href="{% static 'styles/reportsStyles/reportDetails.css' %}">
+  <link rel="stylesheet" href="{% static 'styles/reportsStyles/reportForm.css' %}">
+  <link rel="stylesheet" href="{% static 'styles/reportsStyles/reportsHomePage.css' %}">
+  <link rel="stylesheet" href="{% static 'styles/registrationsStyles/registerPagestyle.css' %}">
+  <link rel="stylesheet" href="{% static 'styles/registrationsStyles/login.css' %}">
+
+  {# CSS مُدمج مؤقتاً — أنقل إلى ملف static لو أحببت #}
+  <style>
+    /* Reset box-sizing */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    /* عام - RTL */
+    html[dir="rtl"] body {
+      direction: rtl;
+      text-align: right;
+      font-family: "Cairo", Tahoma, Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* رأس الموقع / نافبار */
+    header { background: #ffffff; border-bottom: 1px solid #e6eef7; }
+    .navbar-main {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem 1rem;
+    }
+    .navbar-user-info { display:flex; align-items:center; gap:1rem; }
+    .navbar-welcome span { font-weight:700; color:#0f172a; }
+    .logout-btn, .login-link, .register-link {
+      padding: .45rem .75rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-weight:700;
+      background: transparent;
+      cursor: pointer;
+      text-decoration: none;
+      color: #0f172a;
+    }
+    .logout-btn:hover, .login-link:hover, .register-link:hover { background:#f1f5f9; }
+
+    /* قائمة الروابط */
+    .ul-navbar {
+      list-style: none;
+      margin: 0;
+      padding: .5rem;
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      border-top: 1px solid #f1f5f9;
+      background: #ffffff;
+    }
+    .ul-navbar li a {
+      display:block;
+      padding: 8px 12px;
+      text-decoration:none;
+      font-size: 16px;
+      color:#0f172a;
+      border-radius:6px;
+      transition: all .18s ease;
+      font-weight:600;
+    }
+    .ul-navbar li a:hover {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    /* المحتوى الرئيسي */
+    .main-content {
+      max-width: 1200px;
+      margin: 1.25rem auto;
+      padding: 0 1rem 2rem;
+    }
+    .main-content h1 { margin: 0 0 1rem; font-size: 1.4rem; color:#0f172a; }
+
+    /* زر إضافة تقرير */
+    .btn {
+      display:inline-flex; align-items:center; gap:.4rem;
+      padding:.5rem .9rem; border-radius:8px; border:1px solid transparent;
+      font-weight:700; cursor:pointer; text-decoration:none;
+    }
+    .btn-primary { background:#0ea5e9; color:#fff; border-color:transparent; }
+    .btn-secondary { background:#fff; color:#0f172a; border:1px solid #cbd5e1; }
+
+    /* ----- Kanban table (3 أعمدة) ----- */
+    .kanban-table { margin-top: 1rem; }
+    .kanban-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+    .kanban-col {
+      display:flex; flex-direction:column;
+      min-height: 140px; border-radius: 10px;
+      padding: .5rem;
+      background: linear-gradient(180deg,#ffffff,#fbfdff);
+      border:1px solid #eef6fb;
+      box-shadow: 0 2px 8px rgba(2,6,23,0.03);
+    }
+    .col-head {
+      text-align:center; font-weight:800; padding:.55rem .6rem;
+      margin-bottom:.6rem; border-radius:8px;
+      background: transparent;
+    }
+    .col-body {
+      display:flex; flex-direction:column; gap:.6rem;
+      overflow-y:auto; padding: .2rem;
+      max-height: 62vh;
+    }
+    .col-body::-webkit-scrollbar { width:8px; }
+    .col-body::-webkit-scrollbar-thumb { background: rgba(2,6,23,0.06); border-radius:8px; }
+
+    .card {
+      background:#fff; border:1px solid #e2e8f0; border-radius:10px;
+      padding:.7rem; box-shadow: 0 1px 4px rgba(2,6,23,0.02);
+    }
+    .card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:.5rem; margin-bottom:.35rem; }
+    .card-title { margin:0; font-weight:700; font-size:1rem; color:#0f172a; }
+    .card-snippet { margin:.25rem 0 .6rem; color:#334155; min-height:2.2em; }
+
+    .meta { display:grid; grid-template-columns: repeat(2, 1fr); gap:.45rem; margin:.6rem 0; }
+    .meta > div { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:.45rem .6rem; }
+    .meta dt { font-size:.75rem; color:#64748b; margin:0 0 .2rem; }
+    .meta dd { margin:0; font-weight:700; color:#0f172a; }
+
+    .card-actions { display:flex; gap:.5rem; margin-top:.5rem; flex-wrap:wrap; }
+
+    /* Badges */
+    .badge { font-size:.78rem; padding:.18rem .5rem; border-radius:999px; font-weight:800; }
+    .status-open { background:#E0F2FE; color:#0369A1; border:1px solid rgba(3,105,161,0.12); }
+    .status-inprogress { background:#FEF3C7; color:#92400E; border:1px solid rgba(146,64,14,0.08); }
+    .status-closed { background:#ECFDF5; color:#065F46; border:1px solid rgba(6,95,70,0.08); }
+
+    /* empty state */
+    .empty { margin-top:2rem; padding:2rem; background:#fff; border:1px dashed #cbd5e1; border-radius:12px; text-align:center; color:#475569; }
+
+    /* responsive: stack columns on small screens */
+    @media (max-width: 880px) {
+      .kanban-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="navbar-main">
+      <div class="navbar-user-info">
+        {% if user.is_authenticated %}
+          <div class="navbar-welcome"><span>مرحباً، {{ user.full_name }}</span></div>
+          <div class="navbar-logout">
+            <form action="{% url 'logout' %}" method="post" class="logout-form">
+              {% csrf_token %}
+              <button type="submit" class="logout-btn">تسجيل الخروج</button>
+            </form>
+          </div>
+        {% else %}
+          <div class="navbar-login"><a href="{% url 'login' %}" class="login-link">تسجيل الدخول</a></div>
+          <div class="navbar-register"><a href="{% url 'register' %}" class="register-link">تسجيل مستخدم جديد</a></div>
+        {% endif %}
+      </div>
+
+      {# زر سريع لإضافة تقرير لو المستخدم مخول #}
+      <div>
+        {% if is_data_entry or is_admin_role %}
+          <a class="btn btn-primary" href="{% url 'reportform' %}">+ إدخال تقرير جديد</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <ul class="ul-navbar">
+      <li><a href="{% url 'home' %}">الصفحة الرئيسية</a></li>
+      <li><a href="{% url 'reports_home' %}">التقارير</a></li>
+      <li><a href="/contact">تواصل</a></li>
+    </ul>
+  </header>
+
+  <main class="main-content">
+    <h1>نظام إدارة الشكاوى والتقارير</h1>
+
+    {% block content %}
+      {# إذا أردت استخدام هذا الملف كـ view مباشر اعرض التقارير هنا #}
+      {% if reports %}
+        <div class="kanban-table" aria-live="polite">
+          <div class="kanban-row">
+            <!-- عمود: مفتوحة -->
+            <div class="kanban-col" aria-label="مفتوحة">
+              <div class="col-head">مفتوحة</div>
+              <div class="col-body">
+                {% for report in reports %}
+                  {% if report.complaint_status == 'Open' or not report.complaint_status %}
+                    <article class="card">
+                      <header class="card-head">
+                        <h3 class="card-title">{{ report.subject_of_complaint }}</h3>
+                        <span class="badge status-open">مفتوحة</span>
+                      </header>
+                      <p class="card-snippet">{{ report.details_of_complaint|default:"—"|truncatechars:140 }}</p>
+                      <dl class="meta">
+                        <div><dt>تاريخ الإدخال</dt><dd>{{ report.created_at|date:"Y-m-d H:i" }}</dd></div>
+                        {% if report.license_number %}<div><dt>رقم الرخصة</dt><dd>{{ report.license_number }}</dd></div>{% endif %}
+                      </dl>
+                      <div class="card-actions">
+                        {% if can_reciver_complain and report.assigned_inspector == None %}
+                          <form method="post" action="{% url 'claim_report' report.id %}" style="display:inline-block;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary">استلام البلاغ</button>
+                          </form>
+                        {% endif %}
+                        <a class="btn btn-secondary" href="{% url 'report_detail' report.id %}">تفاصيل</a>
+                      </div>
+                    </article>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- عمود: قيد المعالجة -->
+            <div class="kanban-col" aria-label="قيد المعالجة">
+              <div class="col-head">قيد المعالجة</div>
+              <div class="col-body">
+                {% for report in reports %}
+                  {% if report.complaint_status == 'In Progress' %}
+                    <article class="card">
+                      <header class="card-head">
+                        <h3 class="card-title">{{ report.subject_of_complaint }}</h3>
+                        <span class="badge status-inprogress">قيد المعالجة</span>
+                      </header>
+                      <p class="card-snippet">{{ report.details_of_complaint|default:"—"|truncatechars:140 }}</p>
+                      <dl class="meta">
+                        <div><dt>تاريخ الإدخال</dt><dd>{{ report.created_at|date:"Y-m-d H:i" }}</dd></div>
+                        {% if report.license_number %}<div><dt>رقم الرخصة</dt><dd>{{ report.license_number }}</dd></div>{% endif %}
+                      </dl>
+                      <div class="card-actions">
+                        {% if can_reciver_complain and report.assigned_inspector == None %}
+                          <form method="post" action="{% url 'claim_report' report.id %}" style="display:inline-block;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary">استلام البلاغ</button>
+                          </form>
+                        {% endif %}
+                        <a class="btn btn-secondary" href="{% url 'report_detail' report.id %}">تفاصيل</a>
+                      </div>
+                    </article>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- عمود: مغلقة -->
+            <div class="kanban-col" aria-label="مغلقة">
+              <div class="col-head">مغلقة</div>
+              <div class="col-body">
+                {% for report in reports %}
+                  {% if report.complaint_status == 'Closed' %}
+                    <article class="card">
+                      <header class="card-head">
+                        <h3 class="card-title">{{ report.subject_of_complaint }}</h3>
+                        <span class="badge status-closed">مغلقة</span>
+                      </header>
+                      <p class="card-snippet">{{ report.details_of_complaint|default:"—"|truncatechars:140 }}</p>
+                      <dl class="meta">
+                        <div><dt>تاريخ الإدخال</dt><dd>{{ report.created_at|date:"Y-m-d H:i" }}</dd></div>
+                        {% if report.license_number %}<div><dt>رقم الرخصة</dt><dd>{{ report.license_number }}</dd></div>{% endif %}
+                      </dl>
+                      <div class="card-actions">
+                        <a class="btn btn-secondary" href="{% url 'report_detail' report.id %}">تفاصيل</a>
+                      </div>
+                    </article>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="empty">لا توجد تقارير حالياً.</div>
+      {% endif %}
+    {% endblock %}
+  </main>
+</body>
+</html>

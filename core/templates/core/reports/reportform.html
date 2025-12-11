@@ -1,0 +1,11 @@
+{% extends 'core/layout.html' %}
+{% block title %}ادخال تقرير جديد{% endblock %}
+{% block content %}
+<div class="container">
+    <form method="post" class="report-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Submit Report</button>
+    </form>
+</div>
+{% endblock %}

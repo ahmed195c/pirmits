@@ -1,0 +1,46 @@
+{% extends "core/layout.html" %}
+
+{% block title %}تسجيل حساب جديد{% endblock %}
+
+{% block content %}
+  <h2>تسجيل حساب جديد</h2>
+    <div class="registr_form_main">
+    {% if messages %}
+      {% for m in messages %}
+        <div>{{ m }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form class="register_form_cont" method="post" novalidate dir="rtl">
+      {% csrf_token %}
+    <div class="registration_from_group">  
+        <p> {{form.username.label}} </p>
+        <p> {{form.username}} </p>
+    </div>
+
+      <div class="registration_from_group">
+      <p>{{form.password1.label}}</p>
+      <p>{{form.password1}}</P>
+    </div>
+
+    <div class="registration_from_group">
+      <p>{{form.full_name.label}}</p>
+      <p>{{form.full_name}}</p>
+    </div>
+    
+    <div class="registration_from_group">
+      <p>{{form.email.label}}</p>
+      <p>{{form.email}}</p>
+    </div>
+    
+    <div class="registration_from_group">
+      <p>{{form.phone.label}}</p>
+      <p>{{form.phone}}</P>
+    </div>
+      <button class="registrationFromButton" type="submit">إنشاء الحساب</button>
+    </form>
+    <div>
+      <p style="margin-top:1rem;">لديك حساب؟ <a href="{% url 'login' %}">تسجيل الدخول</a></p>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,109 @@
+/* عام */
+html[dir="rtl"] body {
+  direction: rtl;
+  text-align: right;
+  font-family: "Cairo", Tahoma, Arial, sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+  line-height: 1.6;
+}
+
+/* صفحة */
+.page { max-width: 1200px; margin: 1.5rem auto; padding: 0 1rem; }
+
+/* Kanban-like table (3 أعمدة) */
+.kanban-table { display:block; }
+.kanban-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+/* عمود */
+.kanban-col {
+  background: transparent;
+  border-radius: 8px;
+  min-height: 120px;
+  display:flex;
+  flex-direction:column;
+  max-height: 75vh;
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(15,23,42,0.04);
+}
+
+/* رأس العمود */
+.col-head {
+  padding: .6rem .9rem;
+  font-weight: 800;
+  background: linear-gradient(90deg, rgba(255,255,255,0.6), rgba(255,255,255,0.3));
+  border: 1px solid #e6edf6;
+  border-radius: 8px;
+  margin-bottom: .5rem;
+  text-align:center;
+}
+
+/* جسم العمود: قائمة البطاقات مع scroll */
+.col-body {
+  overflow-y: auto;
+  padding: .25rem;
+  display:flex;
+  flex-direction:column;
+  gap: .75rem;
+  padding-bottom: .5rem;
+}
+
+/* بطاقة (مطابقة للـ card القديم لكن ضاغطة داخل العمود) */
+.card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: .75rem;
+  box-shadow: 0 2px 8px rgba(2,6,23,0.03);
+}
+
+/* رأس البطاقة */
+.card-head {
+  display:flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: .5rem;
+  margin-bottom: .4rem;
+}
+.card-title { margin:0; font-size: 1rem; font-weight:700; color:#0f172a; }
+
+/* شارات الحالة بالألوان */
+.badge { font-size:.78rem; padding:.18rem .5rem; border-radius:999px; font-weight:800; }
+.status-open { background:#E0F2FE; color:#0369A1; border:1px solid rgba(3,105,161,0.12); }
+.status-inprogress { background:#FEF3C7; color:#92400E; border:1px solid rgba(146,64,14,0.08); }
+.status-closed { background:#ECFDF5; color:#065F46; border:1px solid rgba(6,95,70,0.08); }
+
+/* نص مختصر */
+.card-snippet { margin:.25rem 0 .6rem; color:#334155; min-height:2.2em; }
+
+/* ميتاداتا داخل البطاقة */
+.meta { display:grid; grid-template-columns: repeat(2, 1fr); gap:.4rem; margin:.6rem 0; }
+.meta > div { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:.45rem .6rem; }
+.meta dt { font-size:.75rem; color:#64748b; margin:0 0 .2rem; }
+.meta dd { margin:0; font-weight:700; color:#0f172a; }
+
+/* أزرار البطاقة */
+.card-actions { display:flex; gap:.5rem; margin-top:.5rem; flex-wrap:wrap; }
+
+/* responsive: على الشاشات الصغيرة تتحول الأعمدة لصف واحد عمودي */
+@media (max-width: 880px) {
+  .kanban-row { grid-template-columns: 1fr; }
+  .col-head { text-align: right; }
+}
+
+/* إضافة لمسة عند التمرير داخل العمود */
+.col-body::-webkit-scrollbar { width: 8px; }
+.col-body::-webkit-scrollbar-thumb { background: rgba(2,6,23,0.06); border-radius: 8px; }
+
+/* أزرار */
+.btn { display:inline-flex; align-items:center; gap:.4rem; padding:.55rem .9rem; border-radius:8px; border:1px solid transparent; font-weight:700; cursor:pointer; text-decoration:none; }
+.btn-primary { background:#0ea5e9; color:#fff; }
+.btn-secondary { background:#fff; color:#0f172a; border-color:#cbd5e1; }
+
+/* حالة العمود لو حبيت تبرز العمود لو فيه عناصر (اختياري) */
+.kanban-col.has-items { box-shadow: 0 6px 24px rgba(2,6,23,0.04); }

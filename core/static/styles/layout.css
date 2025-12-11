@@ -1,0 +1,64 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+.ul-navbar{
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    grid-column: span 6;
+}
+.user-info{
+    max-width: 2fr;
+    font-size: 16px;
+    grid-column: span 6;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+.register-link{
+    grid-column: span 3;
+    font-size: 16px;
+    margin-right: 15px;
+    }
+.register-link:nth-child(3){
+    justify-self: center;
+    grid-column: span 5;
+    
+}
+.navbar{
+        display: grid;
+        grid-template-columns: repeat(16, 1fr);
+        justify-content: space-between;
+        align-items: center;
+    }
+
+.ul-navbar li a:active {
+    color: white;
+}
+.ul-navbar li a {
+    display: block;
+    color: black;
+    text-align: center;
+    padding: 10px 15px;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 500;
+    transition: all 0.3s ease-in-out;
+}
+
+.ul-navbar li a:hover {
+    background-color: gray;
+    border-radius: 5px;
+    color: white;
+    padding: 10px 15px;
+    text-decoration: none;
+    font-size: 18px;
+    transition: all 0.3s ease-in-out;
+}
+
+
